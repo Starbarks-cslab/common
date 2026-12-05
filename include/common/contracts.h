@@ -24,7 +24,11 @@ struct UserCardRequest {
 
 struct UserResponse {
     std::string user_id;
+    std::string name;
     std::string card_identifier;
+    std::int64_t capsule_budget;
+    bool is_admin;
+    bool is_active;
     bool operator==(const UserResponse&) const = default;
 };
 

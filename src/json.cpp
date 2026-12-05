@@ -252,11 +252,17 @@ void from_json(const Json& json, UserCardRequest& r) {
     r = {text(json, "cardIdentifier")};
 }
 void to_json(Json& json, const UserResponse& r) {
-    assignValidated(json, {{"userId", r.user_id}, {"cardIdentifier", r.card_identifier}}, r);
+    assignValidated(json, {{"userId", r.user_id}, {"name", r.name}, {"cardIdentifier", r.card_identifier},
+                           {"capsuleBudget", r.capsule_budget}, {"isAdmin", r.is_admin},
+                           {"isActive", r.is_active}}, r);
 }
 void from_json(const Json& json, UserResponse& r) {
-    shape(json, {"userId", "cardIdentifier"});
-    r = {text(json, "userId"), text(json, "cardIdentifier")};
+    shape(json, {"userId", "name", "cardIdentifier", "capsuleBudget", "isAdmin", "isActive"});
+    if (!json.contains("isAdmin") || !json.contains("isActive")) {
+        throw std::invalid_argument("User response requires isAdmin and isActive");
+    }
+    r = {text(json, "userId"), text(json, "name"), text(json, "cardIdentifier"),
+         integer(json, "capsuleBudget"), boolean(json, "isAdmin", false), boolean(json, "isActive", false)};
 }
 void to_json(Json& json, const SetBudgetRequest& r) {
     assignValidated(json, {{"capsuleBudget", r.capsule_budget}}, r);
