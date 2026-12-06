@@ -51,17 +51,6 @@ struct Module {
     bool operator==(const Module&) const = default;
 };
 
-struct DispenseRequest {
-    std::string request_id;
-    std::string device_id;
-    std::string module_id;
-    std::string flavor_id;
-    std::string user_id;
-    std::string requested_at;
-    std::string status = "pending";
-    bool operator==(const DispenseRequest&) const = default;
-};
-
 enum class EventType {
     DispenseSucceeded,
     DispenseFailed,
@@ -79,12 +68,23 @@ struct DeviceEvent {
     std::string module_id;
     EventType event_type;
     std::string timestamp;
-    std::optional<std::string> request_id;
+    std::optional<std::string> card_identifier;
     std::optional<std::string> user_id;
     std::string flavor_id;
     std::int64_t quantity;
     std::optional<std::string> fault;
     bool operator==(const DeviceEvent&) const = default;
+};
+
+struct ModuleStatus {
+    std::string device_id;
+    std::string module_id;
+    std::string timestamp;
+    std::string flavor_id;
+    double weight_grams;
+    std::string state;
+    std::optional<std::string> fault;
+    bool operator==(const ModuleStatus&) const = default;
 };
 
 struct Warning {

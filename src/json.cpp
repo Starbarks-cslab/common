@@ -154,17 +154,6 @@ void from_json(const Json& json, Module& m) {
     m = std::move(candidate);
 }
 
-void to_json(Json& json, const DispenseRequest& r) {
-    assignValidated(json, {{"requestId", r.request_id}, {"deviceId", r.device_id}, {"moduleId", r.module_id},
-                          {"flavorId", r.flavor_id}, {"userId", r.user_id}, {"requestedAt", r.requested_at},
-                          {"status", r.status}}, r);
-}
-void from_json(const Json& json, DispenseRequest& r) {
-    r = {text(json, "requestId"), text(json, "deviceId"), text(json, "moduleId"), text(json, "flavorId"),
-         text(json, "userId"), text(json, "requestedAt"),
-         choice(json, "status", {"pending", "succeeded", "failed", "cancelled"}, "pending")};
-}
-
 void to_json(Json& json, EventType type) { json = to_string(type); }
 void from_json(const Json& json, EventType& type) {
     if (!json.is_string()) throw std::invalid_argument("Device event kind must be a string");
@@ -175,33 +164,57 @@ void to_json(Json& json, const DeviceEvent& e) {
     Json candidate{{"eventId", e.event_id}, {"dispenserId", e.device_id}, {"moduleId", e.module_id},
                    {"kind", to_string(e.event_type)}, {"timestamp", e.timestamp},
                    {"flavorId", e.flavor_id}, {"quantity", e.quantity}};
-    optionalField(candidate, "requestId", e.request_id);
-    optionalField(candidate, "userId", e.user_id);
+    optionalField(candidate, "cardIdentifier", e.card_identifier);
     optionalField(candidate, "fault", e.fault);
-    assignValidated(json, std::move(candidate), e);
+    json = std::move(candidate);
 }
 void from_json(const Json& json, DeviceEvent& e) {
+    shape(json, {"eventId", "dispenserId", "moduleId", "kind", "timestamp",
+                 "cardIdentifier", "flavorId", "quantity", "fault"});
     DeviceEvent candidate{text(json, "eventId"), text(json, "dispenserId"), text(json, "moduleId"),
                           event_type_from_string(text(json, "kind")), text(json, "timestamp"),
-                          optionalText(json, "requestId"), optionalText(json, "userId"),
+                          optionalText(json, "cardIdentifier"), std::nullopt,
                           text(json, "flavorId"), integer(json, "quantity"), optionalText(json, "fault")};
     switch (candidate.event_type) {
     case EventType::DispenseSucceeded:
     case EventType::DispenseFailed:
-        if (!candidate.request_id || !candidate.user_id) invalid("kind", "requires requestId and userId");
+        if (!candidate.card_identifier) invalid("kind", "requires cardIdentifier");
         if (candidate.quantity != (candidate.event_type == EventType::DispenseSucceeded ? 1 : 0)) {
             invalid("quantity", "does not match the dispense outcome");
         }
         break;
     case EventType::RefillConfirmed:
+        if (candidate.card_identifier) invalid("cardIdentifier", "is only allowed for dispense outcomes");
         if (candidate.quantity == 0) invalid("quantity", "must be positive for refills");
         break;
     case EventType::FaultRaised:
     case EventType::FaultCleared:
+        if (candidate.card_identifier) invalid("cardIdentifier", "is only allowed for dispense outcomes");
         if (candidate.quantity != 0) invalid("quantity", "must be zero for faults");
         break;
     }
     e = std::move(candidate);
+}
+
+void to_json(Json& json, const ModuleStatus& status) {
+    Json candidate{{"dispenserId", status.device_id}, {"moduleId", status.module_id},
+                   {"timestamp", status.timestamp}, {"flavorId", status.flavor_id},
+                   {"weightGrams", status.weight_grams}, {"state", status.state}};
+    optionalField(candidate, "fault", status.fault);
+    assignValidated(json, std::move(candidate), status);
+}
+void from_json(const Json& json, ModuleStatus& status) {
+    shape(json, {"dispenserId", "moduleId", "timestamp", "flavorId",
+                 "weightGrams", "state", "fault"});
+    ModuleStatus candidate{text(json, "dispenserId"), text(json, "moduleId"),
+                           text(json, "timestamp"), text(json, "flavorId"),
+                           number(json, "weightGrams"),
+                           choice(json, "state", {"idle", "dispensing", "fault"}),
+                           optionalText(json, "fault")};
+    if ((candidate.state == "fault") != candidate.fault.has_value()) {
+        invalid("fault", "must be present only when state is fault");
+    }
+    status = std::move(candidate);
 }
 
 void to_json(Json& json, const Warning& w) {
