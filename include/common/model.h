@@ -76,6 +76,14 @@ struct DeviceEvent {
     bool operator==(const DeviceEvent&) const = default;
 };
 
+struct MainStatus {
+    std::string device_id;
+    std::string timestamp;
+    std::string connection;
+    std::string fault;
+    bool operator==(const MainStatus&) const = default;
+};
+
 struct ModuleStatus {
     std::string device_id;
     std::string module_id;

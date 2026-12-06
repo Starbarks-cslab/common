@@ -1,5 +1,7 @@
 #pragma once
 
+#include "common/model.h"
+
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -66,6 +68,17 @@ struct ModuleThresholds {
     double sensor_tolerance;
     std::int64_t verification_interval_seconds;
     bool operator==(const ModuleThresholds&) const = default;
+};
+
+struct RealtimeSnapshot {
+    common::Device device;
+    std::vector<common::Module> modules;
+    bool operator==(const RealtimeSnapshot&) const = default;
+};
+
+struct RealtimeResult {
+    std::string result;
+    bool operator==(const RealtimeResult&) const = default;
 };
 
 struct WarningResponse {

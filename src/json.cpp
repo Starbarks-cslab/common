@@ -196,6 +196,21 @@ void from_json(const Json& json, DeviceEvent& e) {
     e = std::move(candidate);
 }
 
+void to_json(Json& json, const MainStatus& status) {
+    assignValidated(json, {{"dispenserId", status.device_id}, {"timestamp", status.timestamp},
+                          {"connection", status.connection}, {"fault", status.fault}}, status);
+}
+void from_json(const Json& json, MainStatus& status) {
+    shape(json, {"dispenserId", "timestamp", "connection", "fault"});
+    MainStatus candidate{text(json, "dispenserId"), text(json, "timestamp"),
+                         choice(json, "connection", {"primary", "fallback", "offline"}),
+                         text(json, "fault")};
+    if (candidate.fault.find('\0') != std::string::npos) {
+        invalid("fault", "must not contain NUL bytes");
+    }
+    status = std::move(candidate);
+}
+
 void to_json(Json& json, const ModuleStatus& status) {
     Json candidate{{"dispenserId", status.device_id}, {"moduleId", status.module_id},
                    {"timestamp", status.timestamp}, {"flavorId", status.flavor_id},
@@ -321,6 +336,20 @@ void from_json(const Json& json, ModuleThresholds& r) {
     shape(json, {"lowStockThreshold", "sensorTolerance", "verificationIntervalSeconds"});
     r = {integer(json, "lowStockThreshold"), number(json, "sensorTolerance"),
          integer(json, "verificationIntervalSeconds", 1)};
+}
+void to_json(Json& json, const RealtimeSnapshot& r) {
+    assignValidated(json, {{"device", r.device}, {"modules", r.modules}}, r);
+}
+void from_json(const Json& json, RealtimeSnapshot& r) {
+    shape(json, {"device", "modules"});
+    r = {json.at("device").get<common::Device>(), json.at("modules").get<std::vector<common::Module>>()};
+}
+void to_json(Json& json, const RealtimeResult& r) {
+    assignValidated(json, {{"result", r.result}}, r);
+}
+void from_json(const Json& json, RealtimeResult& r) {
+    shape(json, {"result"});
+    r = {choice(json, "result", {"applied", "stale", "duplicate"})};
 }
 void to_json(Json& json, const WarningResponse& r) {
     assignValidated(json, {{"type", r.type}, {"status", r.status}, {"message", r.message}}, r);
