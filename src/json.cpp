@@ -314,18 +314,23 @@ void from_json(const Json& json, UserBudgetResponse& r) {
     r = {text(json, "userId"), integer(json, "remainingCapsules")};
 }
 void to_json(Json& json, const DeviceRequest& r) {
-    assignValidated(json, {{"deviceId", r.device_id}, {"name", r.name}}, r);
+    assignValidated(json, {{"deviceId", r.device_id}, {"name", r.name}, {"deviceKey", r.device_key}}, r);
 }
 void from_json(const Json& json, DeviceRequest& r) {
-    shape(json, {"deviceId", "name"});
-    r = {text(json, "deviceId"), text(json, "name")};
+    shape(json, {"deviceId", "name", "deviceKey"});
+    r = {text(json, "deviceId"), text(json, "name"), text(json, "deviceKey")};
+}
+void to_json(Json& json, const DeviceResponse& r) {
+    json = {{"deviceId", r.device_id}, {"name", r.name}};
 }
 void to_json(Json& json, const UpdateDeviceRequest& r) {
-    assignValidated(json, {{"name", r.name}}, r);
+    Json candidate{{"name", r.name}};
+    optionalField(candidate, "deviceKey", r.device_key);
+    assignValidated(json, std::move(candidate), r);
 }
 void from_json(const Json& json, UpdateDeviceRequest& r) {
-    shape(json, {"name"});
-    r = {text(json, "name")};
+    shape(json, {"name", "deviceKey"});
+    r = {text(json, "name"), optionalText(json, "deviceKey")};
 }
 void to_json(Json& json, const ModuleThresholds& r) {
     assignValidated(json, {{"lowStockThreshold", r.low_stock_threshold},

@@ -49,6 +49,7 @@ void to_json(nlohmann::json& json, const UserBudgetResponse& value);
 void from_json(const nlohmann::json& json, UserBudgetResponse& value);
 void to_json(nlohmann::json& json, const DeviceRequest& value);
 void from_json(const nlohmann::json& json, DeviceRequest& value);
+void to_json(nlohmann::json& json, const DeviceResponse& value);
 void to_json(nlohmann::json& json, const UpdateDeviceRequest& value);
 void from_json(const nlohmann::json& json, UpdateDeviceRequest& value);
 void to_json(nlohmann::json& json, const ModuleThresholds& value);

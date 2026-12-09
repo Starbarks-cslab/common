@@ -3,6 +3,7 @@
 #include "common/model.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -53,13 +54,19 @@ struct UserBudgetResponse {
 struct DeviceRequest {
     std::string device_id;
     std::string name;
+    std::string device_key;
     bool operator==(const DeviceRequest&) const = default;
 };
 
-using DeviceResponse = DeviceRequest;
+struct DeviceResponse {
+    std::string device_id;
+    std::string name;
+    bool operator==(const DeviceResponse&) const = default;
+};
 
 struct UpdateDeviceRequest {
     std::string name;
+    std::optional<std::string> device_key;
     bool operator==(const UpdateDeviceRequest&) const = default;
 };
 
